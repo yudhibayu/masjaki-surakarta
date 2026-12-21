@@ -1,6 +1,7 @@
 <?php
 
 use app\modules\monitoring\models\TertibPengawasan;
+use kartik\export\ExportMenu;
 use yii\grid\GridView;
 use yii\helpers\Html;
 
@@ -11,6 +12,28 @@ $this->title = 'Rekap Pengawasan Tertib';
 $this->params['breadcrumbs'][] = $this->title;
 $filters = ['' => 'Semua status publikasi'] + ['0' => 'Belum dipublikasikan', '1' => 'Dipublikasikan'];
 $years = ['' => 'Semua tahun'] + $years;
+$exportColumns = [
+    ['label' => 'Tahun', 'value' => function ($model) { return $model->monitoringTask ? $model->monitoringTask->fiscal_year : '—'; }],
+    ['label' => 'Paket pekerjaan', 'value' => function ($model) { return $model->monitoringTask ? $model->monitoringTask->name : 'Paket tidak tersedia'; }],
+    ['label' => 'Tanggal pengawasan', 'value' => function ($model) { return $model->tanggal_pengawasan ? Yii::$app->formatter->asDate($model->tanggal_pengawasan) : '—'; }],
+    ['label' => 'Metode', 'value' => function ($model) { return TertibPengawasan::metodeOptions()[$model->metode_pengawasan] ?? $model->metode_pengawasan; }],
+    ['label' => 'Status', 'value' => function ($model) { return TertibPengawasan::statusOptions()[$model->status_pelaksanaan] ?? $model->status_pelaksanaan; }],
+    ['label' => 'Publikasi', 'value' => function ($model) { return $model->is_public ? 'Dipublikasikan' : 'Internal'; }],
+];
+$excelExportConfig = [
+    ExportMenu::FORMAT_HTML => false,
+    ExportMenu::FORMAT_CSV => false,
+    ExportMenu::FORMAT_TEXT => false,
+    ExportMenu::FORMAT_PDF => false,
+    ExportMenu::FORMAT_EXCEL => false,
+    ExportMenu::FORMAT_EXCEL_X => [
+        'label' => 'Export Excel',
+        'icon' => 'fas fa-file-excel',
+        'filename' => 'rekap-pengawasan-tertib',
+        'options' => ['tag' => false],
+        'linkOptions' => ['class' => 'btn btn-outline-success'],
+    ],
+];
 ?>
 <div class="tertib-index">
     <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
@@ -51,6 +74,16 @@ $years = ['' => 'Semua tahun'] + $years;
 
     <div class="card">
         <div class="card-body">
+            <div class="d-flex justify-content-end mb-2">
+                <?= ExportMenu::widget([
+                    'dataProvider' => $dataProvider,
+                    'columns' => $exportColumns,
+                    'asDropdown' => false,
+                    'showColumnSelector' => false,
+                    'exportType' => ExportMenu::FORMAT_EXCEL_X,
+                    'exportConfig' => $excelExportConfig,
+                ]) ?>
+            </div>
             <?= GridView::widget([
                 'dataProvider' => $dataProvider,
                 'emptyText' => 'Belum ada kegiatan pengawasan.',
