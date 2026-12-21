@@ -1,11 +1,69 @@
 <?php
 
+use kartik\export\ExportMenu;
+use yii\data\ArrayDataProvider;
 use yii\helpers\Html;
 
 $stats = $report['stats'];
+$exportRows = [];
+foreach ($report['typeRows'] as $row) {
+    $exportRows[] = [
+        'rekap' => 'Per jenis kegiatan',
+        'tahun' => $selectedYear === null ? 'Semua tahun' : $selectedYear,
+        'jenis_kegiatan' => $row['jenis_kegiatan'] ?: '—',
+        'bujk' => (int) $row['bujk'],
+        'masyarakat' => (int) $row['masyarakat'],
+        'kegiatan' => (int) $row['kegiatan'],
+        'keikutsertaan' => (int) $row['keikutsertaan'],
+    ];
+}
+foreach ($report['rows'] as $row) {
+    $exportRows[] = [
+        'rekap' => 'Per tahun',
+        'tahun' => $row['tahun'],
+        'jenis_kegiatan' => 'Semua jenis kegiatan',
+        'bujk' => (int) $row['bujk'],
+        'masyarakat' => (int) $row['masyarakat'],
+        'kegiatan' => (int) $row['kegiatan'],
+        'keikutsertaan' => (int) $row['keikutsertaan'],
+    ];
+}
+$exportProvider = new ArrayDataProvider(['allModels' => $exportRows, 'pagination' => false]);
+$excelExportConfig = [
+    ExportMenu::FORMAT_HTML => false,
+    ExportMenu::FORMAT_CSV => false,
+    ExportMenu::FORMAT_TEXT => false,
+    ExportMenu::FORMAT_PDF => false,
+    ExportMenu::FORMAT_EXCEL => false,
+    ExportMenu::FORMAT_EXCEL_X => [
+        'label' => 'Export Excel',
+        'icon' => 'fas fa-file-excel',
+        'filename' => 'rekap-pembinaan',
+        'options' => ['tag' => false],
+        'linkOptions' => ['class' => 'btn btn-outline-success'],
+    ],
+];
 ?>
 <section class="card">
-    <div class="card-header"><h3 class="mb-0">Rekapitulasi Pembinaan</h3></div>
+    <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h3 class="mb-0">Rekapitulasi Pembinaan</h3>
+        <?= ExportMenu::widget([
+            'dataProvider' => $exportProvider,
+            'columns' => [
+                ['attribute' => 'rekap', 'label' => 'Jenis rekap'],
+                ['attribute' => 'tahun', 'label' => 'Tahun'],
+                ['attribute' => 'jenis_kegiatan', 'label' => 'Jenis kegiatan'],
+                ['attribute' => 'bujk', 'label' => 'BUJK dibina'],
+                ['attribute' => 'masyarakat', 'label' => 'Masyarakat dibina'],
+                ['attribute' => 'kegiatan', 'label' => 'Kegiatan'],
+                ['attribute' => 'keikutsertaan', 'label' => 'Keikutsertaan'],
+            ],
+            'asDropdown' => false,
+            'showColumnSelector' => false,
+            'exportType' => ExportMenu::FORMAT_EXCEL_X,
+            'exportConfig' => $excelExportConfig,
+        ]) ?>
+    </div>
     <div class="card-body">
         <?= Html::beginForm($filterRoute, 'get', ['class' => 'row g-2 mb-4']) ?>
             <div class="col-md-4"><?= Html::dropDownList('tahun', $selectedYear, array_combine($report['years'], $report['years']) ?: [], ['class' => 'form-select', 'prompt' => 'Semua tahun']) ?></div>

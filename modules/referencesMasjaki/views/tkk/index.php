@@ -1,6 +1,7 @@
 <?php
 
 use app\modules\referencesMasjaki\models\PesertaFasilitasiSertifikasi;
+use kartik\export\ExportMenu;
 use yii\grid\GridView;
 use yii\helpers\Html;
 
@@ -11,6 +12,29 @@ $cards = [
     'mengikuti_uji' => 'Mengikuti Uji', 'kompeten' => 'Kompeten',
     'belum_kompeten' => 'Belum Kompeten', 'tidak_hadir' => 'Tidak Hadir',
     'skk' => 'SKK Terbit', 'kegiatan' => 'Kegiatan',
+];
+$exportColumns = [
+    ['label' => 'Tenaga Kerja', 'value' => function ($record) { return $record->tenagaKerja ? $record->tenagaKerja->nama_lengkap : '—'; }],
+    ['label' => 'Tahun', 'value' => function ($record) { return $record->kegiatan ? $record->kegiatan->tahun_anggaran : '—'; }],
+    ['label' => 'Kegiatan', 'value' => function ($record) { return $record->kegiatan ? $record->kegiatan->nama_kegiatan : '—'; }],
+    'jabatan_kerja',
+    'skema_sertifikasi',
+    'status_sertifikasi',
+    ['label' => 'SKK', 'value' => function ($record) { return $record->nomor_skk && $record->tanggal_terbit_skk ? 'Terbit' : 'Belum terbit'; }],
+];
+$excelExportConfig = [
+    ExportMenu::FORMAT_HTML => false,
+    ExportMenu::FORMAT_CSV => false,
+    ExportMenu::FORMAT_TEXT => false,
+    ExportMenu::FORMAT_PDF => false,
+    ExportMenu::FORMAT_EXCEL => false,
+    ExportMenu::FORMAT_EXCEL_X => [
+        'label' => 'Export Excel',
+        'icon' => 'fas fa-file-excel',
+        'filename' => 'rekap-sertifikasi-tkk',
+        'options' => ['tag' => false],
+        'linkOptions' => ['class' => 'btn btn-outline-success'],
+    ],
 ];
 ?>
 <section class="card"><div class="card-header"><h3><?= Html::encode($this->title) ?></h3></div><div class="card-body">
@@ -38,7 +62,17 @@ $cards = [
             </div></div></div>
         <?php endforeach; ?>
     </div>
-    <h4>Data Keikutsertaan</h4>
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h4 class="mb-0">Data Keikutsertaan</h4>
+        <?= ExportMenu::widget([
+            'dataProvider' => $provider,
+            'columns' => $exportColumns,
+            'asDropdown' => false,
+            'showColumnSelector' => false,
+            'exportType' => ExportMenu::FORMAT_EXCEL_X,
+            'exportConfig' => $excelExportConfig,
+        ]) ?>
+    </div>
     <div class="table-responsive"><?= GridView::widget(['dataProvider' => $provider, 'tableOptions' => ['class' => 'table table-striped table-bordered'], 'columns' => [
         ['label' => 'Tenaga Kerja', 'value' => function ($record) { return $record->tenagaKerja->nama_lengkap; }],
         ['label' => 'Tahun', 'value' => function ($record) { return $record->kegiatan->tahun_anggaran; }],
